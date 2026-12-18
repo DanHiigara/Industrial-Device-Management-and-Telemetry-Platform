@@ -11,19 +11,24 @@ import java.util.Map;
 public class DeviceServiceClient {
 
   private final RestClient client;
+  private final String internalToken;
 
-  public DeviceServiceClient(@Value("${app.deviceServiceUrl}") String baseUrl) {
+  public DeviceServiceClient(
+      @Value("${app.deviceServiceUrl}") String baseUrl,
+      @Value("${app.internalToken}") String internalToken
+  ) {
     this.client = RestClient.builder().baseUrl(baseUrl).build();
+    this.internalToken = internalToken;
   }
+
+  private record ApiKeyValidationReq(String deviceId, String apiKey) {}
 
   @CircuitBreaker(name = "deviceService")
   public boolean validateApiKey(String deviceId, String apiKey) {
-    Map<?, ?> resp = client.get()
-        .uri(uriBuilder -> uriBuilder
-            .path("/devices/internal/validateApiKey")
-            .queryParam("deviceId", deviceId)
-            .queryParam("apiKey", apiKey)
-            .build())
+    Map<?, ?> resp = client.post()
+        .uri("/devices/internal/validate-api-key")
+        .header("X-INTERNAL-TOKEN", internalToken)
+        .body(new ApiKeyValidationReq(deviceId, apiKey))
         .retrieve()
         .body(Map.class);
     Object valid = resp == null ? null : resp.get("valid");

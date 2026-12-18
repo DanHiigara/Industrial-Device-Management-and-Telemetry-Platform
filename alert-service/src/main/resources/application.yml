@@ -17,6 +17,8 @@ spring:
       auto-offset-reset: earliest
 
 app:
+  jwt:
+    secret: ${JWT_SECRET:local-dev-only-jwt-secret-change-me-123456}
   offlineCheckMinutes: 10
 
 springdoc:

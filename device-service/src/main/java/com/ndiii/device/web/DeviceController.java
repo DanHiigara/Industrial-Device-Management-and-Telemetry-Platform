@@ -4,11 +4,14 @@ import com.ndiii.common.util.Ids;
 import com.ndiii.device.domain.Device;
 import com.ndiii.device.repo.DeviceRepository;
 import jakarta.validation.constraints.NotBlank;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Instant;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.util.Map;
 
 @RestController
@@ -16,15 +19,18 @@ import java.util.Map;
 public class DeviceController {
 
   private final DeviceRepository repo;
+  private final String internalToken;
 
-  public DeviceController(DeviceRepository repo) {
+  public DeviceController(DeviceRepository repo, @Value("${app.internalToken}") String internalToken) {
     this.repo = repo;
+    this.internalToken = internalToken;
   }
 
   public record CreateDeviceReq(@NotBlank String deviceId, @NotBlank String deviceType, @NotBlank String firmwareVersion) {}
+  public record ApiKeyValidationReq(@NotBlank String deviceId, @NotBlank String apiKey) {}
 
   @PostMapping
-  @PreAuthorize("hasAnyAuthority('SCOPE_role') or hasAnyRole('ADMIN','ENGINEER')") // gateway passes role claim
+  @PreAuthorize("hasAnyRole('ADMIN','ENGINEER')")
   public ResponseEntity<?> create(@RequestBody CreateDeviceReq req) {
     if (repo.existsById(req.deviceId())) return ResponseEntity.badRequest().body(Map.of("error", "device_exists"));
 
@@ -76,13 +82,27 @@ public class DeviceController {
   }
 
   // Internal endpoint for telemetry-service API key validation
-  @GetMapping("/internal/validateApiKey")
-  public ResponseEntity<?> validateApiKey(@RequestParam String deviceId, @RequestParam String apiKey) {
-    return repo.findById(deviceId)
+  @PostMapping("/internal/validate-api-key")
+  public ResponseEntity<?> validateApiKey(
+      @RequestHeader(name = "X-INTERNAL-TOKEN", required = false) String suppliedToken,
+      @RequestBody ApiKeyValidationReq req
+  ) {
+    if (!constantTimeEquals(internalToken, suppliedToken)) {
+      return ResponseEntity.status(403).body(Map.of("error", "invalid_internal_token"));
+    }
+    return repo.findById(req.deviceId())
         .map(d -> {
-          boolean ok = d.getApiKey().equals(apiKey);
+          boolean ok = constantTimeEquals(d.getApiKey(), req.apiKey());
           return ResponseEntity.ok(Map.of("valid", ok));
         })
         .orElse(ResponseEntity.ok(Map.of("valid", false)));
+  }
+
+  private static boolean constantTimeEquals(String expected, String supplied) {
+    if (expected == null || supplied == null) return false;
+    return MessageDigest.isEqual(
+        expected.getBytes(StandardCharsets.UTF_8),
+        supplied.getBytes(StandardCharsets.UTF_8)
+    );
   }
 }

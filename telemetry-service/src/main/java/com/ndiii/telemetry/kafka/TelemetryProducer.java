@@ -11,10 +11,11 @@ public class TelemetryProducer {
   public static final String TOPIC = "telemetry.normalized";
 
   private final KafkaTemplate<String, String> kafka;
-  private final ObjectMapper om = new ObjectMapper();
+  private final ObjectMapper om;
 
-  public TelemetryProducer(KafkaTemplate<String, String> kafka) {
+  public TelemetryProducer(KafkaTemplate<String, String> kafka, ObjectMapper om) {
     this.kafka = kafka;
+    this.om = om;
   }
 
   public void publish(TelemetryNormalizedEvent event) {

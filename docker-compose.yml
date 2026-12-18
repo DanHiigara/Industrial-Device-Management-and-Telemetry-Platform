@@ -3,7 +3,7 @@ services:
     image: postgres:16
     environment:
       POSTGRES_USER: platform
-      POSTGRES_PASSWORD: platform
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-platform-password}
       POSTGRES_DB: platform
     ports:
       - "5432:5432"
@@ -15,10 +15,10 @@ services:
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: admin
-      DOCKER_INFLUXDB_INIT_PASSWORD: adminadmin
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_ADMIN_PASSWORD:-local-dev-influx-password}
       DOCKER_INFLUXDB_INIT_ORG: platform
       DOCKER_INFLUXDB_INIT_BUCKET: telemetry
-      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: supersecrettoken
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_TOKEN:-local-dev-only-influx-token}
     ports:
       - "8086:8086"
     volumes:
@@ -51,7 +51,7 @@ services:
     ports:
       - "8080:8080"
     environment:
-      JWT_SECRET: "change-me-in-prod-please-change"
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-jwt-secret-change-me-123456}
       AUTH_SERVICE_URL: "http://auth-service:8081"
       DEVICE_SERVICE_URL: "http://device-service:8082"
       TELEMETRY_SERVICE_URL: "http://telemetry-service:8083"
@@ -69,8 +69,8 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/platform
       SPRING_DATASOURCE_USERNAME: platform
-      SPRING_DATASOURCE_PASSWORD: platform
-      JWT_SECRET: "change-me-in-prod-please-change"
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-platform-password}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-jwt-secret-change-me-123456}
     depends_on:
       - postgres
 
@@ -81,8 +81,9 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/platform
       SPRING_DATASOURCE_USERNAME: platform
-      SPRING_DATASOURCE_PASSWORD: platform
-      JWT_SECRET: "change-me-in-prod-please-change"
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-platform-password}
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-jwt-secret-change-me-123456}
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-local-dev-only-internal-token}
     depends_on:
       - postgres
 
@@ -93,10 +94,11 @@ services:
     environment:
       DEVICE_SERVICE_URL: "http://device-service:8082"
       INFLUX_URL: "http://influxdb:8086"
-      INFLUX_TOKEN: "supersecrettoken"
+      INFLUX_TOKEN: ${INFLUX_TOKEN:-local-dev-only-influx-token}
       INFLUX_ORG: "platform"
       INFLUX_BUCKET: "telemetry"
       KAFKA_BOOTSTRAP: "redpanda:9092"
+      INTERNAL_SERVICE_TOKEN: ${INTERNAL_SERVICE_TOKEN:-local-dev-only-internal-token}
     depends_on:
       - influxdb
       - redpanda
@@ -109,8 +111,9 @@ services:
     environment:
       SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/platform
       SPRING_DATASOURCE_USERNAME: platform
-      SPRING_DATASOURCE_PASSWORD: platform
+      SPRING_DATASOURCE_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-platform-password}
       KAFKA_BOOTSTRAP: "redpanda:9092"
+      JWT_SECRET: ${JWT_SECRET:-local-dev-only-jwt-secret-change-me-123456}
     depends_on:
       - postgres
       - redpanda

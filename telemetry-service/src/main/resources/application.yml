@@ -3,9 +3,10 @@ server:
 
 app:
   deviceServiceUrl: ${DEVICE_SERVICE_URL:http://localhost:8082}
+  internalToken: ${INTERNAL_SERVICE_TOKEN:local-dev-only-internal-token}
   influx:
     url: ${INFLUX_URL:http://localhost:8086}
-    token: ${INFLUX_TOKEN:supersecrettoken}
+    token: ${INFLUX_TOKEN:local-dev-only-influx-token}
     org: ${INFLUX_ORG:platform}
     bucket: ${INFLUX_BUCKET:telemetry}
   kafka:

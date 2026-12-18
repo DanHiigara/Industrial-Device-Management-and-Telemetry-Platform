@@ -5,6 +5,7 @@ import com.ndiii.alert.domain.RuleType;
 import com.ndiii.alert.repo.AlertEventRepository;
 import com.ndiii.alert.repo.AlertRuleRepository;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Map;
@@ -22,6 +23,7 @@ public class RulesController {
   }
 
   @PostMapping("/rules")
+  @PreAuthorize("hasAnyRole('ADMIN','ENGINEER')")
   public ResponseEntity<?> createRule(@RequestBody Map<String, Object> req) {
     AlertRule r = new AlertRule();
     r.setType(RuleType.valueOf(String.valueOf(req.get("type"))));

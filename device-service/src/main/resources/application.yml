@@ -13,7 +13,8 @@ spring:
 
 app:
   jwt:
-    secret: ${JWT_SECRET:change-me}
+    secret: ${JWT_SECRET:local-dev-only-jwt-secret-change-me-123456}
+  internalToken: ${INTERNAL_SERVICE_TOKEN:local-dev-only-internal-token}
 
 springdoc:
   api-docs:

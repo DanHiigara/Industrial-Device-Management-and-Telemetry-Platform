@@ -16,11 +16,12 @@ public class AlertEvaluator {
 
   private final AlertRuleRepository rules;
   private final AlertEventRepository events;
-  private final ObjectMapper om = new ObjectMapper();
+  private final ObjectMapper om;
 
-  public AlertEvaluator(AlertRuleRepository rules, AlertEventRepository events) {
+  public AlertEvaluator(AlertRuleRepository rules, AlertEventRepository events, ObjectMapper om) {
     this.rules = rules;
     this.events = events;
+    this.om = om;
   }
 
   @KafkaListener(topics = "telemetry.normalized", groupId = "alert-service")

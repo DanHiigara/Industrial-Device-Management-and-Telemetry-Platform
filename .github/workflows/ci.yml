@@ -23,12 +23,8 @@ jobs:
           java-version: "17"
           cache: maven
 
-      - name: Build (tests enabled)
-        run: mvn -B -ntp test
+      - name: Build and verify all modules
+        run: mvn -B -ntp clean verify
 
-      # NOTE:
-      # If you previously added a "dependency snapshot" / "dependency submission" action and it fails with:
-      #   "Cannot read properties of undefined (reading 'forEach')"
-      # Remove that step, or re-add it only after the build is stable.
-      #
-      # The standard GitHub "dependency graph" still works without this step.
+      - name: Smoke-test the packaged simulator
+        run: java -jar simulator-cli/target/simulator-cli-1.0.0.jar --help

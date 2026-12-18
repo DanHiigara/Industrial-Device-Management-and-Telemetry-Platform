@@ -13,3 +13,6 @@ logging:
   level:
     root: WARN
 
+app:
+  jwt:
+    secret: test-secret-test-secret-test-secret-test-secret
